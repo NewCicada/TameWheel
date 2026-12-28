@@ -19,6 +19,10 @@ final class AppState: ObservableObject {
 
     @Published private(set) var status: MonitorStatus = .permissionRequired
 
+    @Published private(set) var loginItemStatus: LoginItemStatus = .notRegistered
+    @Published private(set) var loginItemError: String?
+
+    private let loginItemService: LoginItemService
     private let store: SettingsStore
     private let monitor = ScrollEventMonitor()
     private var healthTimer: Timer?
@@ -34,12 +38,61 @@ final class AppState: ObservableObject {
         if enabled && status == .permissionRequired { requestAccessibility() }
     }
 
-    init(store: SettingsStore = SettingsStore(), isPreview: Bool = false) {
+    init(store: SettingsStore = SettingsStore(), isPreview: Bool = false,
+         loginItemService: LoginItemService = SystemLoginItemService()) {
         self.store = store
+        self.loginItemService = loginItemService
         self.isPreview = isPreview
         self.settings = isPreview ? ScrollSettings() : store.load()
         monitor.update(settings: settings)
-        if isPreview { status = .preview }
+        if isPreview {
+            status = .preview
+        } else {
+            refreshLoginItem()
+        }
+    }
+
+    var isLaunchAtLoginEnabled: Bool { loginItemStatus.isRegistered }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        if isPreview {
+            loginItemStatus = enabled ? .enabled : .notRegistered
+            return
+        }
+        refreshLoginItem()
+        if loginItemError != nil { loginItemError = nil }
+        guard enabled != isLaunchAtLoginEnabled else { return }
+
+        do {
+            if enabled {
+                try loginItemService.register()
+            } else {
+                try loginItemService.unregister()
+            }
+            refreshLoginItem()
+            if enabled && !loginItemStatus.isRegistered {
+                loginItemError = "未能添加登录项，请重试"
+            } else if !enabled && loginItemStatus.isRegistered {
+                loginItemError = "未能移除登录项，请重试"
+            }
+        } catch {
+            refreshLoginItem()
+            loginItemError = enabled ? "未能添加登录项，请重试" : "未能移除登录项，请重试"
+        }
+    }
+
+    func refreshLoginItem() {
+        guard !isPreview else { return }
+        let nextStatus = loginItemService.status
+        if loginItemStatus != nextStatus {
+            loginItemStatus = nextStatus
+            if loginItemError != nil { loginItemError = nil }
+        }
+    }
+
+    func openLoginItemSettings() {
+        guard !isPreview else { return }
+        loginItemService.openSystemSettings()
     }
 
     func start() {
@@ -55,6 +108,7 @@ final class AppState: ObservableObject {
 
     func refresh() {
         guard !isPreview else { return }
+        refreshLoginItem()
         let nextStatus: MonitorStatus
         if !settings.isEnabled {
             monitor.stop()

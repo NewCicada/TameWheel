@@ -11,7 +11,7 @@ TameWheel is a lightweight macOS menu bar app that gives your mouse a familiar s
 - **Familiar direction**: Reverses mouse-wheel scrolling independently. Keep Natural Scrolling enabled in macOS while your mouse follows Windows conventions.
 - **Consistent scrolling**: A fixed step size without scroll acceleration, so there's no speed setting to fine-tune.
 - **Trackpad unchanged**: Preserves its direction, speed, and momentum. Your mouse and trackpad each feel right.
-- **Just one switch**: Turn it on from the menu bar and you're ready to go. Turn it off to restore system scrolling. Your preference is remembered automatically.
+- **Simple switches**: Turn wheel control on from the menu bar or turn it off to restore system scrolling. Your preference is remembered automatically. Optionally launch TameWheel at login.
 
 Requires macOS 13 or later. A universal package is available for Apple Silicon and Intel. Supports vertical scrolling with standard mouse wheels. Accessibility permission is required on first use.
 
