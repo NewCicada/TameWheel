@@ -17,7 +17,7 @@ final class MenuBarController: NSObject, NSWindowDelegate {
     init(state: AppState) {
         self.state = state
         hosting = NSHostingView(rootView: MenuBarView(state: state))
-        let size = NSSize(width: 220, height: 44)
+        let size = NSSize(width: 220, height: 83)
         panel = SettingsPanel(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false
